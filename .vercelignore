@@ -1,0 +1,45 @@
+# Exclude documentation and development files
+*.md
+AGENT_*.md
+ASSIGNMENT_*.md
+CODER*.md
+PHASE*.md
+PROJECT_*.md
+TYPING_*.md
+COMBAT_*.md
+DYNAMIC_*.md
+IMPLEMENTATION_*.md
+CONTACT_*.md
+REDESIGN_*.md
+PM_*.md
+README*.md
+UPDATE_*.md
+QUICK_REFERENCE.md
+GAMEPLAY_COMPARISON.txt
+CHANGES_SUMMARY.txt
+
+# Exclude backup files
+*-backup.html
+index-old-backup.html
+typewiki-draft*.html
+
+# Exclude development files
+*.js.map
+.DS_Store
+__MACOSX/
+typing-blob/
+somefile.txt
+
+# Exclude game development files (keep compiled games only)
+combat.js
+enemies_phase2.js
+enemy.js
+engine.js
+leveling_system.js
+levels_phase2.js
+player.js
+room.js
+shop_system.js
+
+# Exclude zip files (games are already extracted)
+*.zip

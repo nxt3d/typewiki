@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<!-- TypeWiki v0.1.0-beta | GPL-3.0 License | https://github.com/nxt3d/typewiki -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="version" content="0.1.0-beta">
+    <title>Asteroids - Typing Game | TypeWiki</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #000;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+        }
+        #fps {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            color: #0f0;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        #typed {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #0f0;
+            font-family: monospace;
+            font-size: 24px;
+        }
+        #hud {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            color: #0ff;
+            font-family: monospace;
+            font-size: 18px;
+            line-height: 1.6;
+        }
+        .overlay {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.9);
+            border: 2px solid #0ff;
+            padding: 30px 40px;
+            text-align: center;
+            font-family: monospace;
+            display: none;
+        }
+        .overlay h1 {
+            color: #0ff;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+        .overlay p {
+            color: #0ff;
+            font-size: 16px;
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+        .overlay button {
+            background: transparent;
+            color: #0ff;
+            border: 2px solid #0ff;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-family: monospace;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .overlay button:hover {
+            background: #0ff;
+            color: #000;
+        }
+        #gameOver h1 { color: #f00; }
+        #startScreen { display: flex; flex-direction: column; align-items: center; }
+        .controls {
+            color: #0f0;
+            font-size: 14px;
+            margin: 15px 0;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div id="fps">FPS: --</div>
+    <div id="hud">
+        <div>SCORE: <span id="score">0</span></div>
+        <div>LEVEL: <span id="level">1</span></div>
+    </div>
+    <div id="typed"></div>
+
+    <div id="startScreen" class="overlay" style="display: flex;">
+        <h1>ASTEROIDS</h1>
+        <p>Type words to destroy asteroids!</p>
+        <div class="controls">
+            <strong>Controls:</strong><br>
+            ← →: Rotate ship<br>
+            ↑: Thrust forward<br>
+            Type words: Destroy asteroids<br>
+            Enter: Clear input
+        </div>
+        <button id="startBtn">Start Game</button>
+        <p style="font-size: 12px; margin-top: 15px;">Press SPACE to start</p>
+    </div>
+
+    <div id="gameOver" class="overlay">
+        <h1>GAME OVER</h1>
+        <p>Score: <span id="finalScore">0</span></p>
+        <p>Level: <span id="finalLevel">1</span></p>
+        <button id="restart">Play Again</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // FPS tracking
+        let frameCount = 0;
+        let lastFpsUpdate = performance.now();
+        let currentFps = 0;
+
+        // Game state
+        let score = 0;
+        let level = 1;
+        let typedText = '';
+        let gameRunning = false;
+        let gameStarted = false;
+        let inputTimeout = null;
+        let wordCompleteTimeout = null;
+        let inputLocked = false;
+
+        // Ship state
+        let ship = {
+            x: canvas.width / 2,
+            y: canvas.height / 2,
+            angle: -Math.PI / 2,
+            vx: 0,
+            vy: 0,
+            radius: 15
+        };
+
+        // Game objects
+        let asteroids = [];
+        let lasers = [];
+
+        // Word lists from original game
+        const easyWords = [
+            'if', 'for', 'do', 'var', 'let', 'new', 'try', 'int', 'bool',
+            'char', 'null', 'true', 'false', 'add', 'get', 'set', 'map',
+            'key', 'val', 'arr', 'push', 'pop', 'sum', 'max', 'min', 'abs',
+            'and', 'or', 'not', 'is', 'in', 'as', 'to', 'run', 'use', 'put',
+            'has', 'any', 'all', 'else', 'case', 'type', 'data', 'item',
+            'list', 'void', 'long', 'byte', 'float', 'class', 'module',
+            'catch', 'throw', 'print', 'input', 'loop', 'param', 'value',
+            'call', 'bind', 'apply', 'name', 'index', 'range', 'array',
+            'string', 'number', 'method', 'split', 'slice', 'join', 'find',
+            'filter', 'sort', 'shift', 'yield'
+        ];
+
+        const mediumWords = [
+            'interface', 'async', 'await', 'promise', 'callback',
+            'prototype', 'closure', 'scope', 'hoisting', 'context',
+            'import', 'export', 'spread', 'reduce', 'forEach',
+            'some', 'every', 'concat', 'splice', 'unshift', 'reverse',
+            'includes', 'indexOf', 'lastOf', 'charAt', 'substring',
+            'toUpperCase', 'toLowerCase', 'trim', 'replace', 'match', 'search',
+            'startsWith', 'endsWith', 'repeat', 'padStart', 'padEnd',
+            'lastIndexOf', 'substr', 'trimStart', 'trimEnd', 'valueOf',
+            'Object', 'Array', 'String', 'Number', 'Math', 'Date', 'RegExp',
+            'JSON', 'Promise', 'Generator', 'Iterator', 'Symbol', 'Proxy',
+            'Reflect', 'WeakMap', 'WeakSet', 'Set', 'ArrayBuffer',
+            'TypedArray', 'DataView', 'Error', 'TypeError', 'RangeError',
+            'SyntaxError', 'ReferenceError', 'EvalError', 'URIError',
+            'toString', 'hasOwnProperty', 'isPrototypeOf',
+            'propertyIsEnumerable', 'constructor', 'descriptor', 'getter', 'setter',
+            'configurable', 'writable', 'enumerable', 'define', 'freeze',
+            'seal', 'assign', 'keys', 'values', 'entries', 'create', 'getPrototypeOf',
+            'setPrototypeOf', 'getOwnPropertyDescriptor', 'getOwnPropertyNames',
+            'getOwnPropertySymbols', 'fromEntries', 'flatten', 'flatMap'
+        ];
+
+        const hardWords = [
+            'undefined', 'typeof', 'instanceof', 'arguments', 'caller', 'length',
+            'parseInt', 'parseFloat', 'encodeURI', 'decodeURI', 'encodeURIComponent',
+            'decodeURIComponent', 'isNaN', 'isFinite', 'eval', 'Function',
+            'destructor', 'inheritance', 'polymorphism',
+            'encapsulation', 'abstraction', 'append', 'defer',
+            'goroutine', 'channel', 'select', 'mutex', 'sync', 'reflect',
+            'metaclass', 'decorator', 'mixin', 'trait', 'protocol',
+            'generics', 'template', 'variadic', 'fold', 'unfold',
+            'monoid', 'functor', 'applicative', 'monad', 'flatMap',
+            'traverse', 'sequence', 'lift', 'curry', 'uncurry', 'compose',
+            'pipe', 'partial', 'memoize', 'debounce', 'throttle', 'lazy',
+            'eager', 'thunk', 'continuation', 'trampoline', 'future',
+            'generator', 'iterator', 'iterable', 'observable',
+            'stream', 'sink', 'source', 'transducer', 'reducer',
+            'middleware', 'interceptor', 'plugin', 'adapter', 'bridge', 'facade',
+            'factory', 'singleton', 'observer', 'subject', 'event', 'emitter',
+            'strategy', 'command', 'visitor', 'chain', 'builder',
+            'composite', 'flyweight', 'mediator', 'state', 'memento', 'interpreter'
+        ];
+
+        let usedWords = new Set();
+        const keys = {};
+
+        // Event listeners
+        document.addEventListener('keydown', e => {
+            keys[e.code] = true;
+
+            // Start game with space
+            if (!gameStarted && (e.code === 'Space' || e.code === 'Enter')) {
+                startGame();
+                e.preventDefault();
+                return;
+            }
+
+            if (!gameRunning) return;
+
+            if (inputLocked) return;
+
+            // Allow letters, numbers, and special characters
+            if (e.key.length === 1 && /[a-zA-Z0-9\[\]{}()<>*&.=\-+/]/.test(e.key)) {
+                typedText += e.key;
+                updateTypedDisplay();
+                checkWordMatch();
+                resetInputTimeout();
+            } else if (e.key === 'Enter') {
+                typedText = '';
+                updateTypedDisplay();
+                if (inputTimeout) clearTimeout(inputTimeout);
+            }
+
+            if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
+        });
+
+        document.addEventListener('keyup', e => {
+            keys[e.code] = false;
+        });
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        document.getElementById('startBtn').addEventListener('click', startGame);
+        document.getElementById('restart').addEventListener('click', restartGame);
+
+        function resetInputTimeout() {
+            if (inputTimeout) clearTimeout(inputTimeout);
+            inputTimeout = setTimeout(() => {
+                typedText = '';
+                updateTypedDisplay();
+            }, 2000);
+        }
+
+        function updateTypedDisplay() {
+            const display = document.getElementById('typed');
+            if (typedText === '') {
+                display.textContent = '';
+                return;
+            }
+
+            // Check if typing matches any asteroid prefix
+            let hasMatch = false;
+            for (const ast of asteroids) {
+                if (ast.word.startsWith(typedText)) {
+                    hasMatch = true;
+                    break;
+                }
+            }
+
+            display.textContent = '> ' + typedText;
+            display.style.color = hasMatch ? '#0f0' : '#888';
+        }
+
+        function getWordPool() {
+            let pool = [...easyWords];
+            if (level >= 2) pool = pool.concat(mediumWords);
+            if (level >= 4) pool = pool.concat(hardWords);
+            return pool;
+        }
+
+        function getUniqueWord() {
+            const pool = getWordPool();
+            let attempts = 0;
+            while (attempts < 50) {
+                const word = pool[Math.floor(Math.random() * pool.length)];
+                if (!usedWords.has(word)) {
+                    usedWords.add(word);
+                    return word;
+                }
+                attempts++;
+            }
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        function createAsteroid(x, y, size) {
+            const points = [];
+            for (let i = 0; i < 8; i++) {
+                const angle = (i / 8) * Math.PI * 2;
+                const dist = (0.8 + Math.random() * 0.4);
+                points.push({ angle, dist });
+            }
+
+            return {
+                x, y,
+                size,
+                radius: 20 + size * 15,
+                vx: (Math.random() - 0.5) * (1 + level * 0.3),
+                vy: (Math.random() - 0.5) * (1 + level * 0.3),
+                rotation: 0,
+                rotationSpeed: (Math.random() - 0.5) * 0.02,
+                word: getUniqueWord(),
+                points
+            };
+        }
+
+        function spawnAsteroids(count) {
+            for (let i = 0; i < count; i++) {
+                const side = Math.floor(Math.random() * 4);
+                let x, y;
+                if (side === 0) { x = Math.random() * canvas.width; y = -50; }
+                else if (side === 1) { x = canvas.width + 50; y = Math.random() * canvas.height; }
+                else if (side === 2) { x = Math.random() * canvas.width; y = canvas.height + 50; }
+                else { x = -50; y = Math.random() * canvas.height; }
+
+                asteroids.push(createAsteroid(x, y, 3));
+            }
+        }
+
+        function splitAsteroid(ast) {
+            if (ast.size <= 1) return [];
+
+            const newAsteroids = [];
+            for (let i = 0; i < 2; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const newAst = createAsteroid(
+                    ast.x + Math.cos(angle) * 20,
+                    ast.y + Math.sin(angle) * 20,
+                    ast.size - 1
+                );
+                newAst.vx = ast.vx + (Math.random() - 0.5) * 2;
+                newAst.vy = ast.vy + (Math.random() - 0.5) * 2;
+                newAsteroids.push(newAst);
+            }
+            return newAsteroids;
+        }
+
+        function checkWordMatch() {
+            for (let i = asteroids.length - 1; i >= 0; i--) {
+                if (asteroids[i].word === typedText) {
+                    const ast = asteroids[i];
+
+                    // Laser beam
+                    lasers.push({
+                        x1: ship.x + Math.cos(ship.angle) * 15,
+                        y1: ship.y + Math.sin(ship.angle) * 15,
+                        x2: ast.x,
+                        y2: ast.y,
+                        life: 10
+                    });
+
+                    usedWords.delete(ast.word);
+
+                    // Score
+                    score += ast.word.length * 10 + (4 - ast.size) * 20;
+                    document.getElementById('score').textContent = score;
+
+                    // Split
+                    const newAsteroids = splitAsteroid(ast);
+                    asteroids.splice(i, 1);
+                    asteroids.push(...newAsteroids);
+
+                    // Show completed word briefly, then clear
+                    if (inputTimeout) clearTimeout(inputTimeout);
+                    inputLocked = true;
+                    wordCompleteTimeout = setTimeout(() => {
+                        typedText = '';
+                        updateTypedDisplay();
+                        inputLocked = false;
+                    }, 500);
+
+                    // Level complete?
+                    if (asteroids.length === 0) {
+                        level++;
+                        document.getElementById('level').textContent = level;
+                        score += level * 500;
+                        document.getElementById('score').textContent = score;
+                        spawnAsteroids(level + 2);
+                    }
+
+                    return;
+                }
+            }
+        }
+
+        function checkCollisions() {
+            for (const ast of asteroids) {
+                const dx = ship.x - ast.x;
+                const dy = ship.y - ast.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < ship.radius + ast.radius * 0.7) {
+                    gameOver();
+                    return;
+                }
+            }
+        }
+
+        function startGame() {
+            gameStarted = true;
+            gameRunning = true;
+            document.getElementById('startScreen').style.display = 'none';
+            spawnAsteroids(3);
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            if (inputTimeout) clearTimeout(inputTimeout);
+            if (wordCompleteTimeout) clearTimeout(wordCompleteTimeout);
+            inputLocked = false;
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalLevel').textContent = level;
+            document.getElementById('gameOver').style.display = 'block';
+        }
+
+        function restartGame() {
+            score = 0;
+            level = 1;
+            typedText = '';
+            gameRunning = true;
+            asteroids = [];
+            lasers = [];
+            usedWords.clear();
+            if (inputTimeout) clearTimeout(inputTimeout);
+            if (wordCompleteTimeout) clearTimeout(wordCompleteTimeout);
+            inputLocked = false;
+
+            ship = {
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                angle: -Math.PI / 2,
+                vx: 0,
+                vy: 0,
+                radius: 15
+            };
+
+            document.getElementById('score').textContent = '0';
+            document.getElementById('level').textContent = '1';
+            updateTypedDisplay();
+            document.getElementById('gameOver').style.display = 'none';
+
+            spawnAsteroids(3);
+        }
+
+        function update() {
+            if (!gameRunning) return;
+
+            // Ship (arrow keys only)
+            if (keys['ArrowLeft']) ship.angle -= 0.08;
+            if (keys['ArrowRight']) ship.angle += 0.08;
+
+            if (keys['ArrowUp']) {
+                ship.vx += Math.cos(ship.angle) * 0.15;
+                ship.vy += Math.sin(ship.angle) * 0.15;
+            }
+
+            ship.vx *= 0.99;
+            ship.vy *= 0.99;
+            ship.x += ship.vx;
+            ship.y += ship.vy;
+
+            if (ship.x < 0) ship.x = canvas.width;
+            if (ship.x > canvas.width) ship.x = 0;
+            if (ship.y < 0) ship.y = canvas.height;
+            if (ship.y > canvas.height) ship.y = 0;
+
+            // Asteroids
+            for (const ast of asteroids) {
+                ast.x += ast.vx;
+                ast.y += ast.vy;
+                ast.rotation += ast.rotationSpeed;
+
+                if (ast.x < -ast.radius) ast.x = canvas.width + ast.radius;
+                if (ast.x > canvas.width + ast.radius) ast.x = -ast.radius;
+                if (ast.y < -ast.radius) ast.y = canvas.height + ast.radius;
+                if (ast.y > canvas.height + ast.radius) ast.y = -ast.radius;
+            }
+
+            // Lasers
+            for (let i = lasers.length - 1; i >= 0; i--) {
+                lasers[i].life--;
+                if (lasers[i].life <= 0) lasers.splice(i, 1);
+            }
+
+            checkCollisions();
+        }
+
+        function draw() {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Lasers
+            for (const laser of lasers) {
+                ctx.globalAlpha = laser.life / 10;
+                ctx.strokeStyle = '#f0f';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(laser.x1, laser.y1);
+                ctx.lineTo(laser.x2, laser.y2);
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+            }
+
+            // Ship
+            ctx.save();
+            ctx.translate(ship.x, ship.y);
+            ctx.rotate(ship.angle);
+
+            ctx.strokeStyle = '#0ff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(15, 0);
+            ctx.lineTo(-10, -10);
+            ctx.lineTo(-5, 0);
+            ctx.lineTo(-10, 10);
+            ctx.closePath();
+            ctx.stroke();
+
+            if (keys['ArrowUp']) {
+                ctx.strokeStyle = '#f80';
+                ctx.beginPath();
+                ctx.moveTo(-5, -4);
+                ctx.lineTo(-15 - Math.random() * 5, 0);
+                ctx.lineTo(-5, 4);
+                ctx.stroke();
+            }
+
+            ctx.restore();
+
+            // Asteroids
+            for (const ast of asteroids) {
+                ctx.save();
+                ctx.translate(ast.x, ast.y);
+                ctx.rotate(ast.rotation);
+
+                ctx.strokeStyle = '#0ff';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                for (let i = 0; i < ast.points.length; i++) {
+                    const p = ast.points[i];
+                    const px = Math.cos(p.angle) * ast.radius * p.dist;
+                    const py = Math.sin(p.angle) * ast.radius * p.dist;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                ctx.stroke();
+
+                ctx.restore();
+
+                // Word
+                ctx.font = '300 22px monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#0ff';
+                ctx.fillText(ast.word, ast.x, ast.y);
+            }
+        }
+
+        function updateFps() {
+            frameCount++;
+            const now = performance.now();
+            if (now - lastFpsUpdate >= 1000) {
+                currentFps = frameCount;
+                frameCount = 0;
+                lastFpsUpdate = now;
+                document.getElementById('fps').textContent = `FPS: ${currentFps}`;
+            }
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            updateFps();
+            requestAnimationFrame(gameLoop);
+        }
+
+        gameLoop();
+    </script>
+</body>
+</html>

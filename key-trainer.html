@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<!-- TypeWiki v0.1.0-beta | GPL-3.0 License | https://github.com/nxt3d/typewiki -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="version" content="0.1.0-beta">
+    <title>Key Trainer - Touch Typing Practice | TypeWiki</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #0a0a0a;
+            color: #e4e4e7;
+            display: grid;
+            grid-template-rows: auto 2fr 3fr;
+            height: 100vh;
+        }
+
+        .header {
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .header h1 {
+            font-size: 1.2em;
+            font-weight: 500;
+            color: #888;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        select {
+            background-color: #111;
+            color: #ccc;
+            border: 1px solid #222;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #444;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-container {
+            position: relative;
+        }
+
+        .hamburger {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .hamburger span {
+            display: block;
+            width: 20px;
+            height: 2px;
+            background-color: #888;
+            transition: background-color 0.2s;
+        }
+
+        .hamburger:hover span {
+            background-color: #ccc;
+        }
+
+        .menu-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 10px 15px;
+            min-width: 180px;
+            z-index: 100;
+        }
+
+        .menu-dropdown.show {
+            display: block;
+        }
+
+        .menu-dropdown label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 0;
+            color: #aaa;
+            font-size: 0.85em;
+            cursor: pointer;
+        }
+
+        .menu-dropdown label:hover {
+            color: #fff;
+        }
+
+        .menu-dropdown input[type="checkbox"] {
+            accent-color: #ffbb33;
+        }
+
+        .menu-dropdown select {
+            background-color: #222;
+            color: #aaa;
+            border: 1px solid #444;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-left: 10px;
+            font-size: 0.9em;
+        }
+
+        .exercise-area {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding-bottom: 20px;
+        }
+
+        .pattern-cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 80px;
+        }
+
+        .pattern-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .rep-count {
+            font-family: "SF Mono", "Fira Code", Consolas, monospace;
+            color: #555;
+            font-size: 1.8em;
+            margin-right: 10px;
+        }
+
+        .pattern-line {
+            font-family: "SF Mono", "Fira Code", Consolas, monospace;
+            font-size: 2.5em;
+            letter-spacing: 0.15em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .done-text {
+            font-family: "SF Mono", "Fira Code", Consolas, monospace;
+            font-size: 1.6em;
+            color: #555;
+            font-weight: 400;
+        }
+
+        .char {
+            color: #555;
+            position: relative;
+            min-width: 0.7em;
+            text-align: center;
+        }
+
+        .char.done {
+            color: #5a5;
+        }
+
+        .char.current::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: #888;
+        }
+
+        .status {
+            margin-top: 20px;
+            color: #444;
+            font-size: 0.85em;
+            height: 30px;
+        }
+
+
+        .keyboard-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 20px;
+        }
+
+        .keyboard {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .key-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        .key {
+            width: 50px;
+            height: 50px;
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+            font-size: 1em;
+            font-weight: 500;
+            transition: all 0.1s ease;
+            position: relative;
+        }
+
+        .key.in-pattern {
+            border-color: #5588aa;
+            background-color: #1a2530;
+        }
+
+        .key.pressed {
+            background-color: #ffbb33;
+            color: #000;
+            border-color: #ffbb33;
+            box-shadow: 0 0 10px rgba(255, 187, 51, 0.4);
+        }
+
+        .key.wide { width: 118px; }
+        .key.tab { width: 75px; font-size: 0.8em; }
+        .key.caps { width: 88px; font-size: 0.8em; }
+        .key.shift { width: 113px; font-size: 0.8em; }
+        .key.shift-r { width: 138px; font-size: 0.8em; }
+        .key.enter { width: 106px; font-size: 0.8em; }
+        .key.ctrl { width: 70px; font-size: 0.75em; }
+        .key.space { width: 336px; }
+
+        .key .normal {
+            display: block;
+            font-size: 1em;
+        }
+
+        .key .special {
+            font-size: 0.8em;
+            position: absolute;
+            bottom: 2px;
+            right: 3px;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Key Trainer</h1>
+        <div class="header-right">
+            <select id="exercise-dropdown"></select>
+            <div class="menu-container">
+                <button class="hamburger" id="menu-btn">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <div class="menu-dropdown" id="menu-dropdown">
+                    <label><input type="checkbox" id="opt-pattern-keys" checked> Pattern key highlight</label>
+                    <label><input type="checkbox" id="opt-key-press" checked> Key press highlight</label>
+                    <label><input type="checkbox" id="opt-keyboard" checked> Show keyboard</label>
+                    <label>
+                        Repetitions
+                        <select id="opt-reps">
+                            <option value="0">Default</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                            <option value="8">8</option>
+                            <option value="9">9</option>
+                            <option value="10">10</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="exercise-area">
+        <div class="pattern-cell" id="pattern-cell">
+            <div class="pattern-row" id="pattern-row">
+                <span class="rep-count" id="rep-count">5x</span>
+                <div class="pattern-line" id="pattern-line"></div>
+            </div>
+        </div>
+        <div class="status" id="status"></div>
+    </div>
+
+    <div class="keyboard-container">
+        <div class="keyboard">
+            <div class="key-row">
+                <div class="key" data-key="`"><span class="normal">`</span><span class="special">~</span></div>
+                <div class="key" data-key="1"><span class="normal">1</span><span class="special">!</span></div>
+                <div class="key" data-key="2"><span class="normal">2</span><span class="special">@</span></div>
+                <div class="key" data-key="3"><span class="normal">3</span><span class="special">#</span></div>
+                <div class="key" data-key="4"><span class="normal">4</span><span class="special">$</span></div>
+                <div class="key" data-key="5"><span class="normal">5</span><span class="special">%</span></div>
+                <div class="key" data-key="6"><span class="normal">6</span><span class="special">^</span></div>
+                <div class="key" data-key="7"><span class="normal">7</span><span class="special">&</span></div>
+                <div class="key" data-key="8"><span class="normal">8</span><span class="special">*</span></div>
+                <div class="key" data-key="9"><span class="normal">9</span><span class="special">(</span></div>
+                <div class="key" data-key="0"><span class="normal">0</span><span class="special">)</span></div>
+                <div class="key" data-key="-"><span class="normal">-</span><span class="special">_</span></div>
+                <div class="key" data-key="="><span class="normal">=</span><span class="special">+</span></div>
+                <div class="key wide" data-key="backspace">back</div>
+            </div>
+            <div class="key-row">
+                <div class="key tab" data-key="tab">tab</div>
+                <div class="key" data-key="q">Q</div>
+                <div class="key" data-key="w">W</div>
+                <div class="key" data-key="e">E</div>
+                <div class="key" data-key="r">R</div>
+                <div class="key" data-key="t">T</div>
+                <div class="key" data-key="y">Y</div>
+                <div class="key" data-key="u">U</div>
+                <div class="key" data-key="i">I</div>
+                <div class="key" data-key="o">O</div>
+                <div class="key" data-key="p">P</div>
+                <div class="key" data-key="["><span class="normal">[</span><span class="special">{</span></div>
+                <div class="key" data-key="]"><span class="normal">]</span><span class="special">}</span></div>
+                <div class="key" data-key="\"><span class="normal">\</span><span class="special">|</span></div>
+            </div>
+            <div class="key-row">
+                <div class="key caps" data-key="capslock">caps</div>
+                <div class="key" data-key="a">A</div>
+                <div class="key" data-key="s">S</div>
+                <div class="key" data-key="d">D</div>
+                <div class="key" data-key="f">F</div>
+                <div class="key" data-key="g">G</div>
+                <div class="key" data-key="h">H</div>
+                <div class="key" data-key="j">J</div>
+                <div class="key" data-key="k">K</div>
+                <div class="key" data-key="l">L</div>
+                <div class="key" data-key=";"><span class="normal">;</span><span class="special">:</span></div>
+                <div class="key" data-key="'"><span class="normal">'</span><span class="special">"</span></div>
+                <div class="key enter" data-key="enter">enter</div>
+            </div>
+            <div class="key-row">
+                <div class="key shift" data-key="shiftleft">shift</div>
+                <div class="key" data-key="z">Z</div>
+                <div class="key" data-key="x">X</div>
+                <div class="key" data-key="c">C</div>
+                <div class="key" data-key="v">V</div>
+                <div class="key" data-key="b">B</div>
+                <div class="key" data-key="n">N</div>
+                <div class="key" data-key="m">M</div>
+                <div class="key" data-key=","><span class="normal">,</span><span class="special"><</span></div>
+                <div class="key" data-key="."><span class="normal">.</span><span class="special">></span></div>
+                <div class="key" data-key="/"><span class="normal">/</span><span class="special">?</span></div>
+                <div class="key shift-r" data-key="shiftright">shift</div>
+            </div>
+            <div class="key-row">
+                <div class="key ctrl" data-key="control">ctrl</div>
+                <div class="key" data-key="alt">alt</div>
+                <div class="key space" data-key=" "></div>
+                <div class="key" data-key="alt">alt</div>
+                <div class="key" data-key="arrowleft">◄</div>
+                <div class="key" data-key="arrowdown">▼</div>
+                <div class="key" data-key="arrowup">▲</div>
+                <div class="key" data-key="arrowright">►</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // EXERCISES - edit this to change exercises
+        // Each pattern is 4-5 chars, repeated 'reps' times before moving to next pattern
+        const EXERCISES = [
+            { name: "Home Row", patterns: ["asdf", "fdsa", "jkl;", ";lkj"], reps: 5 },
+            { name: "Home + Lower Left", patterns: ["azsx", "sxdc", "dcfv", "fvgb"], reps: 5 },
+            { name: "Home + Lower Right", patterns: [";/l.", "l.k,", "k,jm", "jmhn"], reps: 5 },
+            { name: "Home + Upper Left", patterns: ["aqsw", "swde", "defr", "frgt"], reps: 5 },
+            { name: "Home + Upper Right", patterns: [";plo", "loki", "kiju", "juhy"], reps: 5 },
+            { name: "Numbers Left", patterns: ["a1s2", "s2d3", "d3f4", "f4g5"], reps: 5 },
+            { name: "Numbers Right", patterns: ["h6j7", "j7k8", "k8l9", "l9;0"], reps: 5 },
+            { name: "Alternating", patterns: ["ajaj", "sksk", "dldl", "f;f;"], reps: 5 },
+            // Harder exercises with capitals and symbols
+            { name: "Capitals Home", patterns: ["AsDf", "FdSa", "JkL;", ";LkJ"], reps: 5 },
+            { name: "Capitals Alt", patterns: ["AsAs", "DfDf", "JkJk", "L;L;"], reps: 5 },
+            { name: "Symbols Top Row", patterns: ["!@#$", "$#@!", "%^&*", "*&^%"], reps: 5 },
+            { name: "Symbols Mixed", patterns: ["a!s@", "d#f$", "j^k&", "l*;("], reps: 5 },
+            { name: "Brackets", patterns: ["[{]}", "]}[{", "([)]", ")](["], reps: 5 },
+            { name: "Quotes & Pipes", patterns: ["'\"'\"", "\"`'`", "\\|\\|", "|\\|\\"], reps: 5 },
+            { name: "Programming 1 - Brackets", patterns: ["(a)", "{b}", "[c]", "<d>"], reps: 5 },
+            { name: "Programming 2 - Arrows", patterns: ["a=>b", "c->d", "x<=y", "m>=n"], reps: 5 },
+            { name: "Programming 3 - Logic", patterns: ["a&&b", "c||d", "x!=y", "m==n"], reps: 5 },
+            { name: "Programming 4 - Compare", patterns: ["a===b", "c!==d", "x<y", "m>n"], reps: 5 },
+            { name: "Programming 5 - Assign", patterns: ["a+=1", "b-=2", "c*=3", "d/=4"], reps: 5 },
+            { name: "Programming 6 - Common", patterns: ["f();", "x{}", "a[];", ":/a"], reps: 5 },
+            { name: "Programming 7 - Strings", patterns: ["\"a\"", "'b'", "`c`", "${x}"], reps: 5 },
+            { name: "Programming 8 - Paths", patterns: ["../a", "./b", "a/b", "c\\d"], reps: 5 },
+            { name: "Programming 9 - Regex", patterns: ["^a$", "a.*b", "\\d+", "\\w*"], reps: 5 },
+            { name: "Programming 10 - Tags", patterns: ["<?x", "x?>", "<%y", "y%>"], reps: 5 },
+            { name: "CamelCase", patterns: ["FooB", "BarZ", "MyVa", "GetX"], reps: 5 },
+            { name: "Snake_case", patterns: ["my_v", "get_", "_foo", "bar_"], reps: 5 },
+            { name: "Numbers + Symbols", patterns: ["1!2@", "3#4$", "5%6^", "7&8*"], reps: 5 }
+        ];
+
+        let exerciseIdx = 0;
+        let patternIdx = 0;
+        let chars = [];
+        let pos = 0;
+        let repsLeft = 0;
+        let paused = false;
+
+        const dropdown = document.getElementById('exercise-dropdown');
+        const repCount = document.getElementById('rep-count');
+        const patternLine = document.getElementById('pattern-line');
+        const status = document.getElementById('status');
+        const menuBtn = document.getElementById('menu-btn');
+        const menuDropdown = document.getElementById('menu-dropdown');
+        const optPatternKeys = document.getElementById('opt-pattern-keys');
+        const optKeyPress = document.getElementById('opt-key-press');
+        const optKeyboard = document.getElementById('opt-keyboard');
+        const keyboardContainer = document.querySelector('.keyboard-container');
+
+        const optReps = document.getElementById('opt-reps');
+
+        // Settings
+        let settings = {
+            patternKeys: true,
+            keyPress: true,
+            showKeyboard: true,
+            reps: 0  // 0 = use exercise default
+        };
+
+        // Menu toggle
+        menuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            menuDropdown.classList.toggle('show');
+        });
+
+        document.addEventListener('click', () => {
+            menuDropdown.classList.remove('show');
+        });
+
+        menuDropdown.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+
+        // Settings handlers
+        optPatternKeys.addEventListener('change', () => {
+            settings.patternKeys = optPatternKeys.checked;
+            if (!settings.patternKeys) {
+                document.querySelectorAll('.key').forEach(k => k.classList.remove('in-pattern'));
+            } else {
+                highlightPatternKeys();
+            }
+        });
+
+        optKeyPress.addEventListener('change', () => {
+            settings.keyPress = optKeyPress.checked;
+            if (!settings.keyPress) {
+                document.querySelectorAll('.key').forEach(k => k.classList.remove('pressed'));
+            }
+        });
+
+        optKeyboard.addEventListener('change', () => {
+            settings.showKeyboard = optKeyboard.checked;
+            keyboardContainer.style.display = settings.showKeyboard ? 'flex' : 'none';
+        });
+
+        optReps.addEventListener('change', () => {
+            settings.reps = parseInt(optReps.value);
+            // Restart current exercise with new rep count
+            loadExercise(exerciseIdx);
+        });
+
+        // Init dropdown
+        EXERCISES.forEach((ex, i) => {
+            const opt = document.createElement('option');
+            opt.value = i;
+            opt.textContent = ex.name;
+            dropdown.appendChild(opt);
+        });
+
+        dropdown.addEventListener('change', e => loadExercise(parseInt(e.target.value)));
+
+        function loadExercise(idx) {
+            exerciseIdx = idx;
+            patternIdx = 0;
+            loadPattern();
+        }
+
+        function loadPattern() {
+            const ex = EXERCISES[exerciseIdx];
+            repsLeft = settings.reps > 0 ? settings.reps : ex.reps;
+            chars = ex.patterns[patternIdx].split('');
+            pos = 0;
+
+            // Restore pattern row structure if it was replaced by done text
+            const patternCell = document.getElementById('pattern-cell');
+            if (!document.getElementById('pattern-row')) {
+                patternCell.innerHTML = `
+                    <div class="pattern-row" id="pattern-row">
+                        <span class="rep-count" id="rep-count">5x</span>
+                        <div class="pattern-line" id="pattern-line"></div>
+                    </div>
+                `;
+            }
+
+            highlightPatternKeys();
+            render();
+        }
+
+        // Map shifted symbols to their base keys
+        const SHIFT_MAP = {
+            '!': '1', '@': '2', '#': '3', '$': '4', '%': '5',
+            '^': '6', '&': '7', '*': '8', '(': '9', ')': '0',
+            '_': '-', '+': '=', '{': '[', '}': ']', '|': '\\',
+            ':': ';', '"': "'", '<': ',', '>': '.', '?': '/',
+            '~': '`'
+        };
+
+        // Left hand keys (use right shift for these)
+        const LEFT_HAND_KEYS = new Set(['`', '1', '2', '3', '4', '5', 'q', 'w', 'e', 'r', 't', 'a', 's', 'd', 'f', 'g', 'z', 'x', 'c', 'v', 'b']);
+        // Right hand keys (use left shift for these)
+        const RIGHT_HAND_KEYS = new Set(['6', '7', '8', '9', '0', '-', '=', 'y', 'u', 'i', 'o', 'p', '[', ']', '\\', 'h', 'j', 'k', 'l', ';', "'", 'n', 'm', ',', '.', '/']);
+
+        function highlightPatternKeys() {
+            // Clear all pattern highlights
+            document.querySelectorAll('.key').forEach(k => k.classList.remove('in-pattern'));
+
+            if (!settings.patternKeys) return;
+
+            let needsLeftShift = false;
+            let needsRightShift = false;
+            const baseKeys = new Set();
+
+            chars.forEach(c => {
+                let baseKey = c.toLowerCase();
+                let isShifted = false;
+
+                // Check if it's a capital letter
+                if (c >= 'A' && c <= 'Z') {
+                    isShifted = true;
+                    baseKey = c.toLowerCase();
+                }
+                // Check if it's a shifted symbol
+                else if (SHIFT_MAP[c]) {
+                    isShifted = true;
+                    baseKey = SHIFT_MAP[c];
+                }
+
+                baseKeys.add(baseKey);
+
+                // Determine which shift key to highlight (opposite hand)
+                if (isShifted) {
+                    if (LEFT_HAND_KEYS.has(baseKey)) {
+                        needsRightShift = true;
+                    } else if (RIGHT_HAND_KEYS.has(baseKey)) {
+                        needsLeftShift = true;
+                    }
+                }
+            });
+
+            // Highlight base keys
+            baseKeys.forEach(key => {
+                let selector;
+                if (key === '\\') {
+                    selector = '.key[data-key="\\\\"]';
+                } else {
+                    selector = `.key[data-key="${key}"]`;
+                }
+                const keyEl = document.querySelector(selector);
+                if (keyEl) keyEl.classList.add('in-pattern');
+            });
+
+            // Highlight the appropriate shift key(s)
+            if (needsLeftShift) {
+                const leftShift = document.querySelector('.key[data-key="shiftleft"]');
+                if (leftShift) leftShift.classList.add('in-pattern');
+            }
+            if (needsRightShift) {
+                const rightShift = document.querySelector('.key[data-key="shiftright"]');
+                if (rightShift) rightShift.classList.add('in-pattern');
+            }
+        }
+
+        const DONE_WORDS = [
+            'done', 'complete', 'finished', 'nice!', 'great!', 'perfect!', 'nailed it!',
+            'hecho', 'terminado', 'listo', 'completo',  // Spanish
+            'fait', 'fini', 'terminé', 'complet',  // French
+            'fertig', 'erledigt', 'geschafft', 'komplett',  // German
+            'fatto', 'finito', 'completo', 'perfetto',  // Italian
+            'feito', 'terminado', 'pronto', 'completo',  // Portuguese
+            'klaar', 'af', 'voltooid', 'gedaan',  // Dutch
+            'klar', 'färdig', 'klart', 'avslutad',  // Swedish
+            'gotowe', 'zrobione', 'ukończone',  // Polish
+            'hotovo', 'dokončeno', 'splněno',  // Czech
+            'kész', 'befejezve', 'teljes',  // Hungarian
+            'gata', 'terminat', 'complet',  // Romanian
+            'готово', 'сделано', 'завершено',  // Russian
+            '完了', 'できた', '終わり',  // Japanese
+            '完成', '做完了', '好了',  // Chinese
+            '끝', '완료', '완성',  // Korean
+            'bitti', 'tamam', 'tamamlandı',  // Turkish
+            'xong', 'hoàn thành',  // Vietnamese
+            'selesai', 'sudah',  // Indonesian
+            'tapos', 'ayos'  // Filipino
+        ];
+
+        function showDone() {
+            // Clear pattern key highlights
+            document.querySelectorAll('.key').forEach(k => k.classList.remove('in-pattern'));
+
+            let word = DONE_WORDS[Math.floor(Math.random() * DONE_WORDS.length)];
+            // Capitalize first letter
+            word = word.charAt(0).toUpperCase() + word.slice(1);
+
+            // Replace the whole cell content with centered done text
+            const patternCell = document.getElementById('pattern-cell');
+            patternCell.innerHTML = `<span class="done-text">${word}</span>`;
+        }
+
+        function render() {
+            const rc = document.getElementById('rep-count');
+            const pl = document.getElementById('pattern-line');
+
+            if (rc) rc.textContent = repsLeft + 'x';
+            if (pl) {
+                pl.innerHTML = '';
+                chars.forEach((c, i) => {
+                    const span = document.createElement('span');
+                    span.className = 'char';
+                    span.textContent = c;
+                    if (i < pos) span.classList.add('done');
+                    if (i === pos) span.classList.add('current');
+                    pl.appendChild(span);
+                });
+            }
+
+            status.textContent = '';
+        }
+
+        // Map physical key codes to data-key values on our keyboard
+        const CODE_TO_KEY = {
+            'Backquote': '`', 'Digit1': '1', 'Digit2': '2', 'Digit3': '3', 'Digit4': '4',
+            'Digit5': '5', 'Digit6': '6', 'Digit7': '7', 'Digit8': '8', 'Digit9': '9',
+            'Digit0': '0', 'Minus': '-', 'Equal': '=', 'Backspace': 'backspace',
+            'Tab': 'tab', 'KeyQ': 'q', 'KeyW': 'w', 'KeyE': 'e', 'KeyR': 'r', 'KeyT': 't',
+            'KeyY': 'y', 'KeyU': 'u', 'KeyI': 'i', 'KeyO': 'o', 'KeyP': 'p',
+            'BracketLeft': '[', 'BracketRight': ']', 'Backslash': '\\',
+            'CapsLock': 'capslock', 'KeyA': 'a', 'KeyS': 's', 'KeyD': 'd', 'KeyF': 'f',
+            'KeyG': 'g', 'KeyH': 'h', 'KeyJ': 'j', 'KeyK': 'k', 'KeyL': 'l',
+            'Semicolon': ';', 'Quote': "'", 'Enter': 'enter',
+            'ShiftLeft': 'shiftleft', 'KeyZ': 'z', 'KeyX': 'x', 'KeyC': 'c', 'KeyV': 'v',
+            'KeyB': 'b', 'KeyN': 'n', 'KeyM': 'm', 'Comma': ',', 'Period': '.', 'Slash': '/',
+            'ShiftRight': 'shiftright',
+            'ControlLeft': 'control', 'ControlRight': 'control',
+            'AltLeft': 'alt', 'AltRight': 'alt',
+            'Space': ' ',
+            'ArrowLeft': 'arrowleft', 'ArrowRight': 'arrowright',
+            'ArrowUp': 'arrowup', 'ArrowDown': 'arrowdown'
+        };
+
+        // Light up key when pressed (visual feedback only)
+        function getKeyElement(code) {
+            const dataKey = CODE_TO_KEY[code];
+            if (!dataKey) return null;
+
+            // Backslash needs escaping in CSS selectors
+            if (dataKey === '\\') {
+                return document.querySelector('.key[data-key="\\\\"]');
+            }
+            return document.querySelector(`.key[data-key="${dataKey}"]`);
+        }
+
+        document.addEventListener('keydown', e => {
+            if (!settings.keyPress) return;
+            const keyEl = getKeyElement(e.code);
+            if (keyEl) keyEl.classList.add('pressed');
+        });
+
+        document.addEventListener('keyup', e => {
+            const keyEl = getKeyElement(e.code);
+            if (keyEl) keyEl.classList.remove('pressed');
+        });
+
+        // Handle typing
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Tab') return;
+            e.preventDefault();
+
+            const ex = EXERCISES[exerciseIdx];
+
+            // During pause, ignore all keys
+            if (paused) return;
+
+            // Exercise complete - move to next
+            if (repsLeft <= 0 && patternIdx >= ex.patterns.length) {
+                const next = (exerciseIdx + 1) % EXERCISES.length;
+                dropdown.value = next;
+                loadExercise(next);
+                return;
+            }
+
+            const expected = chars[pos];
+            // For lowercase letters, accept case-insensitively
+            // For capitals and symbols, require exact match
+            const isLowerLetter = expected >= 'a' && expected <= 'z';
+            const matches = isLowerLetter
+                ? e.key.toLowerCase() === expected
+                : e.key === expected;
+            if (matches) {
+                pos++;
+
+                // Check if pattern complete
+                if (pos >= chars.length) {
+                    // Show last letter as green briefly
+                    render();
+
+                    setTimeout(() => {
+                        repsLeft--;
+                        if (repsLeft > 0) {
+                            pos = 0;
+                            render();
+                        } else {
+                            // Move to next pattern
+                            patternIdx++;
+                            if (patternIdx < ex.patterns.length) {
+                                loadPattern();
+                            } else {
+                                // Exercise complete - forced pause
+                                paused = true;
+                                showDone();
+                                setTimeout(() => {
+                                    paused = false;
+                                    status.textContent = 'press any key for next';
+                                }, 2000);
+                            }
+                        }
+                    }, 200);
+                } else {
+                    render();
+                }
+            }
+        });
+
+        loadExercise(0);
+    </script>
+</body>
+</html>

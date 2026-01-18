@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<!-- TypeWiki v0.1.0-beta | GPL-3.0 License | https://github.com/nxt3d/typewiki -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="version" content="0.1.0-beta">
+    <title>TypeWiki - Master Touch Typing Through Interactive Games</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: #0f0f0f;
+            min-height: 100vh;
+            color: #e4e4e7;
+            line-height: 1.6;
+        }
+
+        /* Navigation */
+        nav {
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(100, 100, 100, 0.2);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #e4e4e7;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+            animation: pulse 2s ease-in-out infinite;
+            background: none;
+            -webkit-text-fill-color: unset;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2.5rem;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #e4e4e7;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.3s ease, border-bottom 0.3s ease;
+            border-bottom: 2px solid transparent;
+            padding-bottom: 0.25rem;
+        }
+
+        nav a:hover {
+            color: #ffffff;
+            border-bottom-color: #ffffff;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.55)), url('keyboard.jpg') center/cover no-repeat;
+            color: #e4e4e7;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            text-align: left;
+            padding: 8rem 2rem 6rem 160px;
+            position: relative;
+            border-bottom: 1px solid rgba(100, 100, 100, 0.2);
+            overflow: hidden;
+        }
+
+        /* Overlay effect for depth */
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(ellipse at center, transparent 0%, rgba(0, 0, 0, 0.3) 100%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            color: #ffffff;
+            font-weight: 800;
+            letter-spacing: -1px;
+            position: relative;
+            z-index: 2;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
+            max-width: 500px;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2.5rem;
+            color: #ffffff;
+            max-width: 500px;
+            position: relative;
+            z-index: 2;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .scroll-arrow {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.5rem;
+            color: #666666;
+            animation: bounce 2s ease-in-out infinite;
+            cursor: pointer;
+            opacity: 0.5;
+            transition: opacity 0.3s ease;
+            font-weight: 300;
+            text-decoration: none;
+            z-index: 2;
+        }
+
+        .scroll-arrow:hover {
+            opacity: 0.8;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateX(-50%) translateY(0);
+            }
+            50% {
+                transform: translateX(-50%) translateY(10px);
+            }
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #0066cc, #0052a3);
+            color: #fff;
+            padding: 1.1rem 3rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            font-size: 1.05rem;
+            box-shadow: none;
+            position: relative;
+            z-index: 2;
+        }
+
+        .cta-button:hover {
+            background: linear-gradient(135deg, #0077dd, #0063b4);
+        }
+
+        .cta-button:active {
+            background: linear-gradient(135deg, #0055bb, #004192);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Sections */
+        section {
+            background: transparent;
+            border-radius: 0;
+            padding: 3.5rem 0;
+            margin-bottom: 2.5rem;
+            box-shadow: none;
+            animation: fadeInUp 0.6s ease;
+            border: none;
+        }
+
+        section#games {
+            padding-top: 8rem;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        section h2 {
+            color: #e4e4e7;
+            font-size: 2.3rem;
+            margin-bottom: 1.8rem;
+            border-bottom: none;
+            padding-bottom: 0.8rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        section h3 {
+            color: #e4e4e7;
+            font-size: 1.4rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        section p {
+            color: #a1a1aa;
+            margin-bottom: 1.2rem;
+        }
+
+        /* Feature Grid */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2.5rem;
+            margin: 2.5rem 0;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, #050505 0%, #0d0d0d 100%);
+            padding: 2.5rem;
+            border-radius: 12px;
+            border-left: none;
+            transition: all 0.3s ease;
+            border: 1px solid #151515;
+        }
+
+        .feature-card:hover {
+            border-color: #1a1a1a;
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 0.8rem;
+            display: inline-block;
+        }
+
+        .feature-card h4 {
+            color: #e4e4e7;
+            margin-bottom: 0.8rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .feature-card p {
+            color: #a1a1aa;
+            line-height: 1.7;
+            margin-bottom: 0;
+        }
+
+        .feature-card .cta-button {
+            margin-top: 1rem;
+            display: inline-block;
+            font-size: 0.9rem;
+            padding: 0.8rem 1.5rem;
+        }
+
+        /* Keyboard Visualization Styles */
+        .keyboard-section {
+            background-color: transparent;
+            padding: 20px 0;
+            border-radius: 0;
+            margin: 20px 0;
+            border: none;
+        }
+
+        .keyboard {
+            background-color: transparent;
+            padding: 24px;
+            border-radius: 0;
+            margin-top: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 9.6px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+            border: none;
+        }
+
+        .key-row {
+            display: flex;
+            gap: 6px;
+            justify-content: flex-start;
+        }
+
+        .key {
+            width: 48px;
+            height: 48px;
+            background-color: #1a1a1a;
+            border: 1px solid #333333;
+            border-radius: 4.8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e4e4e7;
+            font-size: 1.02em;
+            font-weight: bold;
+            user-select: none;
+            transition: all 0.1s ease;
+            cursor: default;
+            flex-shrink: 0;
+            position: relative;
+            flex-direction: column;
+        }
+
+        .key .normal {
+            display: block;
+            font-size: 1.02em;
+        }
+
+        .key .special {
+            font-size: 0.72em;
+            position: absolute;
+            bottom: 2.4px;
+            right: 2.4px;
+            opacity: 0.7;
+        }
+
+        .key[data-key="8"] .special {
+            font-size: 0.95em;
+            opacity: 0.7;
+            bottom: 1px;
+        }
+
+        .key.wide {
+            width: 120px;
+            flex-shrink: 0;
+        }
+
+        .key.tab {
+            width: 174px;
+        }
+
+        .key.caps {
+            width: 156px;
+        }
+
+        .key.shift {
+            width: 185px;
+        }
+
+        .key.shift[data-key="ShiftRight"] {
+            width: 145px;
+        }
+
+        .key.spacer {
+            width: 48px;
+            visibility: hidden;
+        }
+
+        .key.enter {
+            width: 114px;
+        }
+
+        .key.ctrl {
+            width: 90px;
+        }
+
+        .key.space {
+            width: 360px;
+            flex-shrink: 0;
+        }
+
+        .key:hover {
+            background-color: #2a2a2a;
+        }
+
+        .key.pressed {
+            background-color: #ffbb33;
+            color: #000000;
+            box-shadow: 0 0 12px rgba(255, 187, 51, 0.6);
+            transform: scale(0.95);
+        }
+
+        .hand-position {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .hand-visual {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-top: 20px;
+        }
+
+        .hand-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .hand-label {
+            font-size: 0.9em;
+            color: #a1a1aa;
+            font-weight: 500;
+        }
+
+        svg {
+            width: 100px;
+            height: 150px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+
+        .finger-shape {
+            fill: #1a1a1a;
+            stroke: #333333;
+            stroke-width: 2;
+            transition: all 0.1s ease;
+        }
+
+        .palm {
+            fill: #0a0a0a;
+            stroke: #333333;
+            stroke-width: 2;
+        }
+
+        .finger-shape.active {
+            fill: #ffbb33;
+            stroke: #ff9500;
+            filter: drop-shadow(0 0 10px rgba(255, 187, 51, 0.8));
+        }
+
+        /* Code/Example Block */
+        .example-block {
+            background: transparent;
+            border-left: none;
+            padding: 1.8rem 0;
+            margin: 1.8rem 0;
+            border-radius: 0;
+            font-family: 'Courier New', 'Monaco', monospace;
+            overflow-x: auto;
+            color: #e4e4e7;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            border: none;
+        }
+
+        /* List Styling */
+        ul, ol {
+            margin-left: 2.5rem;
+            line-height: 1.9;
+        }
+
+        li {
+            margin-bottom: 1rem;
+            color: #a1a1aa;
+        }
+
+        strong {
+            color: #e4e4e7;
+            font-weight: 700;
+        }
+
+        /* Gamification Elements */
+        .achievement {
+            display: inline-block;
+            background: linear-gradient(135deg, #e4e4e7, #cccccc);
+            color: #000000;
+            padding: 0.7rem 1.3rem;
+            border-radius: 25px;
+            font-size: 0.95rem;
+            margin: 0.5rem 0.5rem 0.5rem 0;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(228, 228, 231, 0.3);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(228, 228, 231, 0.5);
+        }
+
+        .achievement:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(228, 228, 231, 0.5);
+        }
+
+        /* Highlight Box */
+        .highlight-box {
+            margin-top: 2rem;
+            padding: 2rem 0;
+            background: transparent;
+            border-radius: 0;
+            border-left: none;
+            border: none;
+        }
+
+        .highlight-box strong {
+            color: #e4e4e7;
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(0, 0, 0, 0.95);
+            text-align: center;
+            padding: 3rem 2rem;
+            margin-top: 3rem;
+            color: #a1a1aa;
+            border-top: 1px solid rgba(100, 100, 100, 0.2);
+        }
+
+        footer p {
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+        }
+
+        footer a {
+            color: #e4e4e7;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        footer a:hover {
+            color: #ffffff;
+            text-decoration: underline;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            nav {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+
+            nav ul {
+                gap: 1.5rem;
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .logo {
+                font-size: 1.5rem;
+            }
+
+            .hero {
+                padding: 3rem 1.5rem 3rem 2rem;
+                justify-content: center;
+                align-items: flex-start;
+            }
+
+            .hero h1 {
+                font-size: 2.2rem;
+                max-width: 100%;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+                max-width: 100%;
+            }
+
+            .cta-button {
+                padding: 0.9rem 2.5rem;
+                font-size: 1rem;
+            }
+
+            section {
+                padding: 2rem 1.5rem;
+            }
+
+            section h2 {
+                font-size: 1.8rem;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .feature-card {
+                padding: 1.8rem;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+
+            .keyboard {
+                padding: 10px;
+                gap: 4px;
+            }
+
+            .key {
+                width: 32px;
+                height: 32px;
+                font-size: 0.75em;
+            }
+
+            .key.space {
+                flex: 0 0 200px;
+                min-width: 150px;
+            }
+
+            .hand-visual {
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+
+            section h2 {
+                font-size: 1.5rem;
+            }
+
+            section h3 {
+                font-size: 1.2rem;
+            }
+
+            nav ul {
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">
+            <span class="logo-icon">⌨️</span>
+            <span>TypeWiki</span>
+        </div>
+        <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#games">Games</a></li>
+            <li><a href="#keyboard">Keyboard</a></li>
+            <li><a href="#learn">Learn</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <h1>Master Touch Typing Through Interactive Games</h1>
+        <p>Master proper finger placement and build the muscle memory you need to increase your words per minute—all through free, interactive games.</p>
+        <a href="#games" class="cta-button">Start Practicing</a>
+        <a href="#games" class="scroll-arrow">↓</a>
+    </div>
+
+    <div class="container">
+        <!-- Games Section -->
+        <section id="games">
+            <h2>🎮 Available Games</h2>
+            <p style="margin-bottom: 2.5rem; color: #b4b4b8;">Choose your favorite typing game and start improving your skills today</p>
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">🚀</div>
+                    <h4>Missile Command Typing</h4>
+                    <p>Type words to defend cities from incoming missiles! Fast-paced arcade action that tests your reflexes and accuracy.</p>
+                    <a href="missile-command.html" class="cta-button">Play Game</a>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🟩</div>
+                    <h4>QWERTIS</h4>
+                    <p>Type words as they drop like Tetris blocks! Clear rows, beat your high score, and master touch typing mechanics.</p>
+                    <a href="qwertis.html" class="cta-button">Play Game</a>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💥</div>
+                    <h4>Asteroids Typing</h4>
+                    <p>Blast through space and destroy asteroids by typing. Test your typing reflexes in this action-packed shooting adventure!</p>
+                    <a href="asteroids.html" class="cta-button">Play Game</a>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💪</div>
+                    <h4>Key Trainer</h4>
+                    <p>Build finger dexterity and typing confidence with guided exercises. Practice key patterns, from home row to complex combinations, with real-time feedback and visual guidance.</p>
+                    <a href="key-trainer.html" class="cta-button">Start Training</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Keyboard Section -->
+        <section id="keyboard">
+            <h2>⌨️ Interactive Keyboard Guide</h2>
+            <p>
+                Use your keyboard below to see which finger should press each key. Press any key on your physical keyboard
+                and watch it light up, along with the corresponding finger position guide.
+            </p>
+
+            <div class="keyboard-section">
+                <h3>Your Keyboard</h3>
+                <div class="keyboard" id="keyboard-display">
+                    <!-- Row 1 -->
+                    <div class="key-row">
+                        <div class="key" data-key="Escape"><span class="normal">Esc</span></div>
+                        <div class="key" data-key="`"><span class="normal">`</span><span class="special">~</span></div>
+                        <div class="key" data-key="1"><span class="normal">1</span><span class="special">!</span></div>
+                        <div class="key" data-key="2"><span class="normal">2</span><span class="special">@</span></div>
+                        <div class="key" data-key="3"><span class="normal">3</span><span class="special">#</span></div>
+                        <div class="key" data-key="4"><span class="normal">4</span><span class="special">$</span></div>
+                        <div class="key" data-key="5"><span class="normal">5</span><span class="special">%</span></div>
+                        <div class="key" data-key="6"><span class="normal">6</span><span class="special">^</span></div>
+                        <div class="key" data-key="7"><span class="normal">7</span><span class="special">&</span></div>
+                        <div class="key" data-key="8"><span class="normal">8</span><span class="special">*</span></div>
+                        <div class="key" data-key="9"><span class="normal">9</span><span class="special">(</span></div>
+                        <div class="key" data-key="0"><span class="normal">0</span><span class="special">)</span></div>
+                        <div class="key" data-key="-"><span class="normal">-</span><span class="special">_</span></div>
+                        <div class="key" data-key="="><span class="normal">=</span><span class="special">+</span></div>
+                        <div class="key wide" data-key="Backspace"><span class="normal">Backspace</span></div>
+                        <div class="key spacer"></div>
+                    </div>
+
+                    <!-- Row 2 -->
+                    <div class="key-row">
+                        <div class="key tab" data-key="Tab"><span class="normal">Tab</span></div>
+                        <div class="key" data-key="q"><span class="normal">Q</span></div>
+                        <div class="key" data-key="w"><span class="normal">W</span></div>
+                        <div class="key" data-key="e"><span class="normal">E</span></div>
+                        <div class="key" data-key="r"><span class="normal">R</span></div>
+                        <div class="key" data-key="t"><span class="normal">T</span></div>
+                        <div class="key" data-key="y"><span class="normal">Y</span></div>
+                        <div class="key" data-key="u"><span class="normal">U</span></div>
+                        <div class="key" data-key="i"><span class="normal">I</span></div>
+                        <div class="key" data-key="o"><span class="normal">O</span></div>
+                        <div class="key" data-key="p"><span class="normal">P</span></div>
+                        <div class="key" data-key="["><span class="normal">[</span><span class="special">{</span></div>
+                        <div class="key" data-key="]"><span class="normal">]</span><span class="special">}</span></div>
+                        <div class="key" data-key="\"><span class="normal">\</span><span class="special">|</span></div>
+                        <div class="key spacer"></div>
+                    </div>
+
+                    <!-- Row 3 -->
+                    <div class="key-row">
+                        <div class="key caps" data-key="CapsLock"><span class="normal">Caps</span></div>
+                        <div class="key" data-key="a"><span class="normal">A</span></div>
+                        <div class="key" data-key="s"><span class="normal">S</span></div>
+                        <div class="key" data-key="d"><span class="normal">D</span></div>
+                        <div class="key" data-key="f"><span class="normal">F</span></div>
+                        <div class="key" data-key="g"><span class="normal">G</span></div>
+                        <div class="key" data-key="h"><span class="normal">H</span></div>
+                        <div class="key" data-key="j"><span class="normal">J</span></div>
+                        <div class="key" data-key="k"><span class="normal">K</span></div>
+                        <div class="key" data-key="l"><span class="normal">L</span></div>
+                        <div class="key" data-key=";"><span class="normal">;</span><span class="special">:</span></div>
+                        <div class="key" data-key="'"><span class="normal">'</span><span class="special">"</span></div>
+                        <div class="key enter" data-key="Enter"><span class="normal">Enter</span></div>
+                        <div class="key spacer"></div>
+                    </div>
+
+                    <!-- Row 4 -->
+                    <div class="key-row">
+                        <div class="key shift" data-key="ShiftLeft"><span class="normal">Shift</span></div>
+                        <div class="key" data-key="z"><span class="normal">Z</span></div>
+                        <div class="key" data-key="x"><span class="normal">X</span></div>
+                        <div class="key" data-key="c"><span class="normal">C</span></div>
+                        <div class="key" data-key="v"><span class="normal">V</span></div>
+                        <div class="key" data-key="b"><span class="normal">B</span></div>
+                        <div class="key" data-key="n"><span class="normal">N</span></div>
+                        <div class="key" data-key="m"><span class="normal">M</span></div>
+                        <div class="key" data-key=","><span class="normal">,</span><span class="special"><</span></div>
+                        <div class="key" data-key="."><span class="normal">.</span><span class="special">></span></div>
+                        <div class="key" data-key="/"><span class="normal">/</span><span class="special">?</span></div>
+                        <div class="key shift" data-key="ShiftRight"><span class="normal">Shift</span></div>
+                        <div class="key spacer"></div>
+                    </div>
+
+                    <!-- Row 5 -->
+                    <div class="key-row">
+                        <div class="key ctrl" data-key="ControlLeft"><span class="normal">Ctrl</span></div>
+                        <div class="key" data-key="AltLeft"><span class="normal">Alt</span></div>
+                        <div class="key space" data-key=" "><span class="normal">Space</span></div>
+                        <div class="key" data-key="AltRight"><span class="normal">Alt</span></div>
+                        <div class="key" data-key="ArrowLeft"><span class="normal">◄</span></div>
+                        <div class="key" data-key="ArrowDown"><span class="normal">▼</span></div>
+                        <div class="key" data-key="ArrowUp"><span class="normal">▲</span></div>
+                        <div class="key" data-key="ArrowRight"><span class="normal">►</span></div>
+                    </div>
+                </div>
+
+                <!-- Hand Position Guide -->
+                <div class="hand-position">
+                    <h3>Finger Position Guide</h3>
+                    <p><strong>Home Row Position:</strong> Rest your fingers on the highlighted keys below for optimal typing</p>
+
+                    <div class="hand-visual">
+                        <!-- Left Hand -->
+                        <div class="hand-container">
+                            <div class="hand-label">Left Hand</div>
+                            <svg viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Palm -->
+                                <ellipse class="palm" cx="50" cy="90" rx="25" ry="35"/>
+
+                                <!-- Pinky (A) -->
+                                <rect class="finger-shape" id="finger-pinky-left" x="20" y="20" width="12" height="60" rx="6"/>
+
+                                <!-- Ring (S) -->
+                                <rect class="finger-shape" id="finger-ring-left" x="36" y="10" width="12" height="70" rx="6"/>
+
+                                <!-- Middle (D) -->
+                                <rect class="finger-shape" id="finger-middle-left" x="52" y="5" width="12" height="75" rx="6"/>
+
+                                <!-- Index (F) -->
+                                <rect class="finger-shape" id="finger-index-left" x="68" y="15" width="12" height="65" rx="6"/>
+
+                                <!-- Thumb -->
+                                <ellipse class="finger-shape" id="thumb-left" cx="80" cy="110" rx="8" ry="15"/>
+                            </svg>
+                        </div>
+
+                        <!-- Right Hand -->
+                        <div class="hand-container">
+                            <div class="hand-label">Right Hand</div>
+                            <svg viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Palm -->
+                                <ellipse class="palm" cx="50" cy="90" rx="25" ry="35"/>
+
+                                <!-- Index (J) -->
+                                <rect class="finger-shape" id="finger-index-right" x="20" y="15" width="12" height="65" rx="6"/>
+
+                                <!-- Middle (K) -->
+                                <rect class="finger-shape" id="finger-middle-right" x="36" y="5" width="12" height="75" rx="6"/>
+
+                                <!-- Ring (L) -->
+                                <rect class="finger-shape" id="finger-ring-right" x="52" y="10" width="12" height="70" rx="6"/>
+
+                                <!-- Pinky (;) -->
+                                <rect class="finger-shape" id="finger-pinky-right" x="68" y="20" width="12" height="60" rx="6"/>
+
+                                <!-- Thumb -->
+                                <ellipse class="finger-shape" id="thumb-right" cx="20" cy="110" rx="8" ry="15"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Touch Typing Guide -->
+        <section id="learn">
+            <h2>📖 Touch Typing Fundamentals</h2>
+
+            <p>Touch typing means typing without looking at the keyboard. Your fingers learn where each key is through consistent practice and muscle memory.</p>
+
+            <h3>Home Row Position</h3>
+            <p>Rest your fingers on: <strong>A S D F</strong> (left hand) and <strong>J K L ;</strong> (right hand). Your index fingers rest on F and J — feel the small bumps on these keys!</p>
+
+            <h3>Essential Tips for Success</h3>
+            <ul>
+                <li><strong>Don't look at your hands</strong> — Focus on the screen while typing</li>
+                <li><strong>Prioritize accuracy over speed</strong> — Speed will follow naturally with practice</li>
+                <li><strong>Practice 15-30 minutes daily</strong> — Consistency beats intensity</li>
+                <li><strong>Use the games to build muscle memory</strong> — Make learning fun and engaging</li>
+                <li><strong>Take breaks</strong> — Rest your hands to prevent fatigue</li>
+            </ul>
+
+            <div class="highlight-box">
+                <strong>🎯 Pro Tip:</strong> Start simple and let your fingers learn naturally. Speed comes with consistent practice. The games are designed to make learning enjoyable while building real skills!
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 TypeWiki</p>
+        <p style="max-width: 480px; margin: 0.5rem auto;">Better technique means fewer errors. Fewer errors means faster typing. Start building real skills today.</p>
+        <p style="margin-top: 1rem; font-size: 0.85rem; opacity: 0.7;">GPL-3.0 License • <a href="https://github.com/nxt3d/typewiki" style="color: inherit;">GitHub</a></p>
+    </footer>
+
+    <script>
+        // Map keyboard codes (physical positions) to data-key values (what's on the HTML keys)
+        const codeToDataKey = {
+            'Escape': 'Escape',
+            'Backquote': '`',
+            'Digit1': '1',
+            'Digit2': '2',
+            'Digit3': '3',
+            'Digit4': '4',
+            'Digit5': '5',
+            'Digit6': '6',
+            'Digit7': '7',
+            'Digit8': '8',
+            'Digit9': '9',
+            'Digit0': '0',
+            'Minus': '-',
+            'Equal': '=',
+            'Backspace': 'Backspace',
+            'Tab': 'Tab',
+            'KeyQ': 'q',
+            'KeyW': 'w',
+            'KeyE': 'e',
+            'KeyR': 'r',
+            'KeyT': 't',
+            'KeyY': 'y',
+            'KeyU': 'u',
+            'KeyI': 'i',
+            'KeyO': 'o',
+            'KeyP': 'p',
+            'BracketLeft': '[',
+            'BracketRight': ']',
+            'Backslash': '\\',
+            'CapsLock': 'CapsLock',
+            'KeyA': 'a',
+            'KeyS': 's',
+            'KeyD': 'd',
+            'KeyF': 'f',
+            'KeyG': 'g',
+            'KeyH': 'h',
+            'KeyJ': 'j',
+            'KeyK': 'k',
+            'KeyL': 'l',
+            'Semicolon': ';',
+            'Quote': "'",
+            'Enter': 'Enter',
+            'ShiftLeft': 'ShiftLeft',
+            'KeyZ': 'z',
+            'KeyX': 'x',
+            'KeyC': 'c',
+            'KeyV': 'v',
+            'KeyB': 'b',
+            'KeyN': 'n',
+            'KeyM': 'm',
+            'Comma': ',',
+            'Period': '.',
+            'Slash': '/',
+            'ShiftRight': 'ShiftRight',
+            'ControlLeft': 'ControlLeft',
+            'AltLeft': 'AltLeft',
+            'Space': ' ',
+            'AltRight': 'AltRight',
+            'ControlRight': 'ControlRight',
+            'ArrowLeft': 'ArrowLeft',
+            'ArrowDown': 'ArrowDown',
+            'ArrowUp': 'ArrowUp',
+            'ArrowRight': 'ArrowRight',
+        };
+
+        // Map data-key values to fingers
+        const dataKeyToFinger = {
+            'Escape': 'finger-ring-left',
+            '`': 'finger-ring-left',
+            '1': 'finger-ring-left',
+            '2': 'finger-ring-left',
+            '3': 'finger-middle-left',
+            '4': 'finger-index-left',
+            '5': 'finger-index-left',
+            '6': 'finger-index-left',
+            '7': 'finger-index-right',
+            '8': 'finger-middle-right',
+            '9': 'finger-ring-right',
+            '0': 'finger-pinky-right',
+            '-': 'finger-ring-right',
+            '=': 'finger-ring-right',
+            'Backspace': 'finger-pinky-right',
+            'Tab': 'finger-pinky-left',
+            'q': 'finger-ring-left',
+            'w': 'finger-middle-left',
+            'e': 'finger-middle-left',
+            'r': 'finger-index-left',
+            't': 'finger-index-left',
+            'y': 'finger-index-right',
+            'u': 'finger-index-right',
+            'i': 'finger-middle-right',
+            'o': 'finger-ring-right',
+            'p': 'finger-pinky-right',
+            '[': 'finger-pinky-right',
+            ']': 'finger-pinky-right',
+            '\\': 'finger-pinky-right',
+            'CapsLock': 'finger-pinky-left',
+            'a': 'finger-pinky-left',
+            's': 'finger-ring-left',
+            'd': 'finger-middle-left',
+            'f': 'finger-index-left',
+            'g': 'finger-index-left',
+            'h': 'finger-index-right',
+            'j': 'finger-index-right',
+            'k': 'finger-middle-right',
+            'l': 'finger-ring-right',
+            ';': 'finger-pinky-right',
+            "'": 'finger-pinky-right',
+            'Enter': 'finger-pinky-right',
+            'ShiftLeft': 'finger-pinky-left',
+            'z': 'finger-ring-left',
+            'x': 'finger-ring-left',
+            'c': 'finger-middle-left',
+            'v': 'finger-index-left',
+            'b': 'finger-index-left',
+            'n': 'finger-index-right',
+            'm': 'finger-index-right',
+            ',': 'finger-middle-right',
+            '.': 'finger-ring-right',
+            '/': 'finger-pinky-right',
+            'ShiftRight': 'finger-pinky-right',
+            'ControlLeft': 'finger-pinky-left',
+            'AltLeft': 'finger-pinky-left',
+            ' ': ['thumb-left', 'thumb-right'],
+            'AltRight': 'finger-pinky-right',
+            'ControlRight': 'finger-pinky-right',
+            'ArrowLeft': 'finger-index-right',
+            'ArrowDown': 'finger-middle-right',
+            'ArrowUp': 'finger-ring-right',
+            'ArrowRight': 'finger-pinky-right',
+        };
+
+        // Keep track of which keys are currently pressed
+        const pressedKeys = new Set();
+
+        // Highlight a key by its data-key and finger
+        function highlightKey(dataKey) {
+            // Find and highlight the key element - search by data-key attribute directly
+            const keyElement = Array.from(document.querySelectorAll('.key')).find(el => el.getAttribute('data-key') === dataKey);
+            if (keyElement) {
+                keyElement.classList.add('pressed');
+            }
+
+            // Highlight the corresponding finger(s)
+            const fingerId = dataKeyToFinger[dataKey];
+            if (fingerId) {
+                const fingerIds = Array.isArray(fingerId) ? fingerId : [fingerId];
+                fingerIds.forEach(id => {
+                    const finger = document.getElementById(id);
+                    if (finger) finger.classList.add('active');
+                });
+            }
+        }
+
+        // Remove highlight from a key and finger
+        function unhighlightKey(dataKey) {
+            // Find and unhighlight the key element - search by data-key attribute directly
+            const keyElement = Array.from(document.querySelectorAll('.key')).find(el => el.getAttribute('data-key') === dataKey);
+            if (keyElement) {
+                keyElement.classList.remove('pressed');
+            }
+
+            // Unhighlight the corresponding finger(s)
+            const fingerId = dataKeyToFinger[dataKey];
+            if (fingerId) {
+                const fingerIds = Array.isArray(fingerId) ? fingerId : [fingerId];
+                fingerIds.forEach(id => {
+                    const finger = document.getElementById(id);
+                    if (finger) finger.classList.remove('active');
+                });
+            }
+        }
+
+        // Handle physical keyboard
+        document.addEventListener('keydown', function(event) {
+            const code = event.code;
+            const dataKey = codeToDataKey[code];
+
+            if (dataKey && !pressedKeys.has(dataKey)) {
+                pressedKeys.add(dataKey);
+                highlightKey(dataKey);
+            }
+        });
+
+        document.addEventListener('keyup', function(event) {
+            const code = event.code;
+            const dataKey = codeToDataKey[code];
+
+            if (dataKey && pressedKeys.has(dataKey)) {
+                pressedKeys.delete(dataKey);
+                unhighlightKey(dataKey);
+            }
+        });
+
+        // Handle mouse clicks on keyboard keys
+        document.querySelectorAll('.key').forEach(keyElement => {
+            keyElement.addEventListener('mousedown', function() {
+                const dataKey = this.getAttribute('data-key');
+                if (dataKey && !pressedKeys.has(dataKey)) {
+                    pressedKeys.add(dataKey);
+                    highlightKey(dataKey);
+                }
+            });
+
+            keyElement.addEventListener('mouseup', function() {
+                const dataKey = this.getAttribute('data-key');
+                if (dataKey && pressedKeys.has(dataKey)) {
+                    pressedKeys.delete(dataKey);
+                    unhighlightKey(dataKey);
+                }
+            });
+
+            keyElement.addEventListener('mouseleave', function() {
+                const dataKey = this.getAttribute('data-key');
+                if (dataKey && pressedKeys.has(dataKey)) {
+                    pressedKeys.delete(dataKey);
+                    unhighlightKey(dataKey);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
